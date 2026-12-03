@@ -77,9 +77,11 @@ public class GameService {
      */
     public GameResponse move(String id, MoveRequest request) {
         Game game = getGame(id);
-        engine.applyMove(game, request.getRow(), request.getColumn(), request.getPlayer());
-        answerComputerTurnIfNeeded(game);
-        recordIfFinished(game);
+        synchronized (game) {
+            engine.applyMove(game, request.getRow(), request.getColumn(), request.getPlayer());
+            answerComputerTurnIfNeeded(game);
+            recordIfFinished(game);
+        }
         return GameResponse.from(game);
     }
 
@@ -117,21 +119,23 @@ public class GameService {
      */
     public GameResponse undo(String id) {
         Game game = getGame(id);
-        if (game.getStatus().isTerminal()) {
-            throw new GameStateException(
-                    "Cannot undo after the game has finished - start a new match instead");
-        }
-        if (game.getMoveHistory().isEmpty()) {
-            throw new GameStateException("There are no moves to undo");
-        }
+        synchronized (game) {
+            if (game.getStatus().isTerminal()) {
+                throw new GameStateException(
+                        "Cannot undo after the game has finished - start a new match instead");
+            }
+            if (game.getMoveHistory().isEmpty()) {
+                throw new GameStateException("There are no moves to undo");
+            }
 
-        undoOneMove(game);
-
-        // PvC: also revert the computer's reply so the player replays their turn.
-        if (game.getMode() == GameMode.PLAYER_VS_COMPUTER
-                && !game.getMoveHistory().isEmpty()
-                && game.getCurrentPlayer() == Player.O) {
             undoOneMove(game);
+
+            // PvC: also revert the computer's reply so the player replays their turn.
+            if (game.getMode() == GameMode.PLAYER_VS_COMPUTER
+                    && !game.getMoveHistory().isEmpty()
+                    && game.getCurrentPlayer() == Player.O) {
+                undoOneMove(game);
+            }
         }
         return GameResponse.from(game);
     }
@@ -152,7 +156,9 @@ public class GameService {
      */
     public GameResponse restart(String id) {
         Game game = getGame(id);
-        game.reset();
+        synchronized (game) {
+            game.reset();
+        }
         return GameResponse.from(game);
     }
 

@@ -25,7 +25,13 @@ public class MatchHistory {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "match_id", nullable = false, unique = true, updatable = false)
+    /**
+     * One row per finished match. {@code match_id} intentionally has no
+     * unique constraint: a restarted session keeps its match id, so a
+     * rematch legitimately produces a second row with the same id.
+     * The auto-generated {@code id} remains the primary key.
+     */
+    @Column(name = "match_id", nullable = false, updatable = false)
     private String matchId;
 
     @Enumerated(EnumType.STRING)
