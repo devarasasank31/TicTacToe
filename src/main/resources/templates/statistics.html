@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TicTacToe Arena — Statistics</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%238b5cf6'/><text x='50' y='72' font-size='60' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>XO</text></svg>">
+</head>
+<body>
+<div class="container">
+
+    <header class="topbar">
+        <a class="brand" th:href="@{/}">
+            <div class="brand-mark">XO</div>
+            <div class="brand-name">TicTacToe <span>Arena</span></div>
+        </a>
+        <nav class="nav">
+            <a th:href="@{/}">Play</a>
+            <a th:href="@{/history}">History</a>
+            <a th:href="@{/statistics}" class="active">Statistics</a>
+            <button class="icon-btn" id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </button>
+        </nav>
+    </header>
+
+    <section class="hero" style="padding-bottom: 24px;">
+        <div class="hero-badge">Real data · H2</div>
+        <h1 style="font-size: clamp(30px, 5vw, 46px);">THE <span>SCOREBOARD</span></h1>
+        <p>Numbers are computed from finished matches only — nothing here is fabricated.</p>
+    </section>
+
+    <!-- overall -->
+    <section class="card" style="margin-bottom:24px;">
+        <div class="section-title">Overall</div>
+        <div class="stat-grid">
+            <div class="stat-card"><div class="value" id="ov-total">0</div><div class="label">Total games</div></div>
+            <div class="stat-card cyan"><div class="value" id="ov-wins">0</div><div class="label">Player (X) wins</div></div>
+            <div class="stat-card red"><div class="value" id="ov-opponent">0</div><div class="label">Opponent (O) wins</div></div>
+            <div class="stat-card"><div class="value" id="ov-draws">0</div><div class="label">Draws</div></div>
+            <div class="stat-card cyan"><div class="value" id="ov-rate">0%</div><div class="label">Win percentage</div></div>
+            <div class="stat-card"><div class="value" id="ov-best">0</div><div class="label">Best streak</div></div>
+        </div>
+        <div style="margin-top:14px; font-size:14px; color:var(--text-dim);">
+            Current winning streak:
+            <strong style="color:var(--amber);" id="ov-streak">0</strong>
+        </div>
+    </section>
+
+    <!-- per mode -->
+    <div class="setup-grid">
+        <section class="card">
+            <div class="section-title">Player vs Player</div>
+            <table class="score-table">
+                <tbody>
+                <tr><td>Total games</td><td class="num" id="pvp-total" style="text-align:right;">0</td></tr>
+                <tr><td>X wins</td><td class="num num-x" id="pvp-wins" style="text-align:right;">0</td></tr>
+                <tr><td>O wins</td><td class="num num-o" id="pvp-opponent" style="text-align:right;">0</td></tr>
+                <tr><td>Draws</td><td class="num" id="pvp-draws" style="text-align:right;">0</td></tr>
+                <tr><td>Win percentage</td><td class="num" id="pvp-rate" style="text-align:right;">0%</td></tr>
+                <tr><td>Best streak</td><td class="num" id="pvp-best" style="text-align:right;">0</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card">
+            <div class="section-title">Player vs Computer</div>
+            <table class="score-table">
+                <tbody>
+                <tr><td>Total games</td><td class="num" id="pvc-total" style="text-align:right;">0</td></tr>
+                <tr><td>Your wins</td><td class="num num-x" id="pvc-wins" style="text-align:right;">0</td></tr>
+                <tr><td>Computer wins</td><td class="num num-o" id="pvc-opponent" style="text-align:right;">0</td></tr>
+                <tr><td>Draws</td><td class="num" id="pvc-draws" style="text-align:right;">0</td></tr>
+                <tr><td>Win percentage</td><td class="num" id="pvc-rate" style="text-align:right;">0%</td></tr>
+                <tr><td>Best streak</td><td class="num" id="pvc-best" style="text-align:right;">0</td></tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <section class="card" style="margin-top:24px;">
+        <div class="section-title">Danger zone</div>
+        <p style="color:var(--text-dim); font-size:14px; margin-bottom:14px;">
+            Resetting wipes every counter on this page. Match history is cleared separately
+            from the History page.
+        </p>
+        <button class="btn btn-danger" id="reset-stats">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+            Reset statistics
+        </button>
+        <a class="btn" th:href="@{/}" style="margin-left:8px;">Back to menu</a>
+    </section>
+
+    <footer class="footer">
+        TicTacToe Arena <span class="dots">·</span> statistics recalculated from real matches
+    </footer>
+</div>
+
+<div class="toast-stack" id="toast-stack"></div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

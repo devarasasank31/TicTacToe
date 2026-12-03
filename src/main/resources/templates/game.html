@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TicTacToe Arena — Match</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%238b5cf6'/><text x='50' y='72' font-size='60' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>XO</text></svg>">
+</head>
+<body>
+<div class="container">
+
+    <!-- ======================= top bar ======================= -->
+    <header class="topbar">
+        <a class="brand" th:href="@{/}">
+            <div class="brand-mark">XO</div>
+            <div class="brand-name">TicTacToe <span>Arena</span></div>
+        </a>
+        <nav class="nav">
+            <a th:href="@{/history}">History</a>
+            <a th:href="@{/statistics}">Statistics</a>
+            <button class="icon-btn" id="sound-btn" title="Toggle sound" aria-label="Toggle sound">
+                <svg id="sound-on-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            </button>
+            <button class="icon-btn" id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </button>
+        </nav>
+    </header>
+
+    <div class="game-layout">
+
+        <!-- ======================= board ======================= -->
+        <section class="card board-card">
+            <div class="turn-indicator" id="turn-indicator">
+                <span class="symbol x">X</span>
+                <span id="turn-text">Starting…</span>
+            </div>
+
+            <div class="board-wrap">
+                <div class="board" id="board" role="grid" aria-label="TicTacToe board">
+                    <button class="cell" data-row="0" data-col="0" role="gridcell" aria-label="row 1 column 1"></button>
+                    <button class="cell" data-row="0" data-col="1" role="gridcell" aria-label="row 1 column 2"></button>
+                    <button class="cell" data-row="0" data-col="2" role="gridcell" aria-label="row 1 column 3"></button>
+                    <button class="cell" data-row="1" data-col="0" role="gridcell" aria-label="row 2 column 1"></button>
+                    <button class="cell" data-row="1" data-col="1" role="gridcell" aria-label="row 2 column 2"></button>
+                    <button class="cell" data-row="1" data-col="2" role="gridcell" aria-label="row 2 column 3"></button>
+                    <button class="cell" data-row="2" data-col="0" role="gridcell" aria-label="row 3 column 1"></button>
+                    <button class="cell" data-row="2" data-col="1" role="gridcell" aria-label="row 3 column 2"></button>
+                    <button class="cell" data-row="2" data-col="2" role="gridcell" aria-label="row 3 column 3"></button>
+                </div>
+                <svg class="win-line" id="win-line" viewBox="0 0 100 100" preserveAspectRatio="none" hidden>
+                    <line x1="0" y1="0" x2="0" y2="0"></line>
+                </svg>
+            </div>
+
+            <div class="board-actions">
+                <button class="btn" id="undo-btn" title="Undo last move">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                    Undo
+                </button>
+                <button class="btn" id="restart-btn" title="Restart match">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                    Restart
+                </button>
+                <button class="btn btn-ghost" id="exit-btn" title="Return to menu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                    Exit
+                </button>
+            </div>
+        </section>
+
+        <!-- ======================= side panel ======================= -->
+        <aside class="side-panel">
+            <div class="card">
+                <div class="section-title">Match</div>
+                <table class="score-table">
+                    <thead>
+                    <tr><th>Player</th><th>Symbol</th><th style="text-align:right;">Score</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td id="label-x-side">Player X</td>
+                        <td class="num-x">✕</td>
+                        <td class="num num-x" id="score-x" style="text-align:right;">0</td>
+                    </tr>
+                    <tr>
+                        <td id="label-o-side">Player O</td>
+                        <td class="num-o">◯</td>
+                        <td class="num num-o" id="score-o" style="text-align:right;">0</td>
+                    </tr>
+                    <tr>
+                        <td>Draws</td>
+                        <td>—</td>
+                        <td class="num" id="score-draws" style="text-align:right;">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div style="margin-top:14px; display:flex; justify-content:space-between; font-size:13px; color:var(--text-dim);">
+                    <span id="mode-badge" class="badge">LOADING</span>
+                    <span id="move-counter">0 moves</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">Scoreboard</div>
+                <table class="score-table">
+                    <tbody>
+                    <tr><td>Total games</td><td class="num" id="sb-total" style="text-align:right;">0</td></tr>
+                    <tr><td>Player wins</td><td class="num num-x" id="sb-wins" style="text-align:right;">0</td></tr>
+                    <tr><td>Opponent wins</td><td class="num num-o" id="sb-opponent" style="text-align:right;">0</td></tr>
+                    <tr><td>Draws</td><td class="num" id="sb-draws" style="text-align:right;">0</td></tr>
+                    <tr><td>Win percentage</td><td class="num" id="sb-rate" style="text-align:right;">0%</td></tr>
+                    <tr>
+                        <td>Streaks</td>
+                        <td style="text-align:right;">
+                            <span class="streak-flame" title="Current / best winning streak">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2s1 4-2 7c-2.5 2.5-3 4.5-3 7a6 6 0 0 0 12 0c0-3-2-5-3-7 0 2-1 3-2 3 1-3 0-7-2-10z"/></svg>
+                                <span id="sb-streak">0 / 0</span>
+                            </span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div style="margin-top:14px; display:flex; gap:8px;">
+                    <a class="btn btn-ghost" th:href="@{/statistics}" style="flex:1; padding:9px; font-size:13px;">Details</a>
+                    <a class="btn btn-ghost" th:href="@{/history}" style="flex:1; padding:9px; font-size:13px;">History</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">How to win</div>
+                <p style="font-size:13.5px; color:var(--text-dim);">
+                    Align three of your symbols horizontally, vertically or diagonally.
+                    <strong style="color:var(--text);">X always moves first.</strong>
+                    In computer mode you play X; the Java AI answers as O.
+                    <span id="difficulty-hint"></span>
+                </p>
+            </div>
+        </aside>
+    </div>
+
+    <footer class="footer">
+        TicTacToe Arena <span class="dots">·</span> winner decided by the Java backend
+    </footer>
+</div>
+
+<!-- ======================= result overlay ======================= -->
+<div class="overlay" id="result-overlay" aria-hidden="true">
+    <div class="result-card" id="result-card">
+        <div class="result-icon" id="result-icon">X</div>
+        <h2 id="result-title">Victory!</h2>
+        <div class="subtitle" id="result-subtitle">Player X wins the match.</div>
+        <div class="result-stats">
+            <div class="item"><div class="v" id="rs-moves">0</div><div class="k">Moves</div></div>
+            <div class="item"><div class="v" id="rs-mode">—</div><div class="k">Mode</div></div>
+            <div class="item"><div class="v" id="rs-diff">—</div><div class="k">Difficulty</div></div>
+        </div>
+        <div class="result-actions">
+            <button class="btn btn-primary" id="play-again">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                Play again
+            </button>
+            <a class="btn btn-ghost" th:href="@{/}">Return to menu</a>
+        </div>
+    </div>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+<div class="toast-stack" id="toast-stack"></div>
+
+<script th:src="@{/js/main.js}"></script>
+<script th:src="@{/js/game.js}"></script>
+</body>
+</html>

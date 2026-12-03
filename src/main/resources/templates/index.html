@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TicTacToe Arena — Home</title>
+    <meta name="description" content="Premium TicTacToe with three AI difficulties, statistics and match history.">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%238b5cf6'/><text x='50' y='72' font-size='60' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>XO</text></svg>">
+</head>
+<body>
+<div class="container">
+
+    <!-- ======================= top bar ======================= -->
+    <header class="topbar">
+        <a class="brand" th:href="@{/}">
+            <div class="brand-mark">XO</div>
+            <div class="brand-name">TicTacToe <span>Arena</span></div>
+        </a>
+        <nav class="nav">
+            <a th:href="@{/}" class="active">Play</a>
+            <a th:href="@{/history}">History</a>
+            <a th:href="@{/statistics}">Statistics</a>
+            <button class="icon-btn" id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </button>
+        </nav>
+    </header>
+
+    <!-- ======================= hero ======================= -->
+    <section class="hero">
+        <div class="hero-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+            Java-powered · Unbeatable AI
+        </div>
+        <h1>TIC TAC TOE <span>ARENA</span></h1>
+        <p>Challenge a friend, outsmart the machine, or take on the perfect Minimax
+            opponent. Every move is validated by the Java backend — no cheating possible.</p>
+        <a href="#setup" class="btn btn-primary btn-lg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+            Play now
+        </a>
+    </section>
+
+    <!-- ======================= setup ======================= -->
+    <section id="setup" class="card" style="margin-bottom: 24px;">
+        <div class="section-title">Choose your battle</div>
+
+        <div class="setup-grid" style="margin-bottom: 22px;">
+            <button class="mode-option" data-mode="PLAYER_VS_PLAYER" id="mode-pvp">
+                <span class="check">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+                <div class="mode-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                </div>
+                <h3>Player vs Player</h3>
+                <p>Two players, one screen. X always moves first.</p>
+            </button>
+
+            <button class="mode-option selected" data-mode="PLAYER_VS_COMPUTER" id="mode-pvc">
+                <span class="check">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+                <div class="mode-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"></rect><path d="M12 4v4"></path><circle cx="9" cy="14" r="1"></circle><circle cx="15" cy="14" r="1"></circle><path d="M2 13h2"></path><path d="M20 13h2"></path></svg>
+                </div>
+                <h3>Player vs Computer</h3>
+                <p>Face the Java AI — from random rookie to perfect Minimax.</p>
+            </button>
+        </div>
+
+        <div id="difficulty-block" style="margin-bottom: 22px;">
+            <div class="section-title">Difficulty</div>
+            <div class="pill-row">
+                <button class="pill" data-difficulty="EASY">EASY<small>Random moves</small></button>
+                <button class="pill selected" data-difficulty="MEDIUM">MEDIUM<small>Blocks &amp; takes wins</small></button>
+                <button class="pill" data-difficulty="HARD">HARD<small>Unbeatable Minimax</small></button>
+            </div>
+        </div>
+
+        <div class="setup-grid">
+            <div>
+                <div class="field">
+                    <label for="name-x" id="label-x">Your name (X)</label>
+                    <input type="text" id="name-x" maxlength="24" placeholder="You" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label for="name-o" id="label-o">Opponent name (O)</label>
+                    <input type="text" id="name-o" maxlength="24" placeholder="Computer" autocomplete="off">
+                </div>
+            </div>
+            <div style="display:flex; flex-direction:column; justify-content:center; gap:12px;">
+                <button class="btn btn-primary btn-lg" id="start-game">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                    Enter the Arena
+                </button>
+                <p style="text-align:center; color:var(--text-dim); font-size:13px;" id="setup-summary">
+                    You play X and move first.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================= stats overview ======================= -->
+    <section class="card" style="margin-bottom: 24px;">
+        <div class="section-title">Statistics overview</div>
+        <div class="stat-grid" id="overview-stats">
+            <div class="stat-card"><div class="value" data-stat="total">0</div><div class="label">Total games</div></div>
+            <div class="stat-card cyan"><div class="value" data-stat="wins">0</div><div class="label">Player wins</div></div>
+            <div class="stat-card red"><div class="value" data-stat="losses">0</div><div class="label">Computer / O wins</div></div>
+            <div class="stat-card"><div class="value" data-stat="draws">0</div><div class="label">Draws</div></div>
+            <div class="stat-card cyan"><div class="value" data-stat="rate">0%</div><div class="label">Win rate</div></div>
+            <div class="stat-card"><div class="value" data-stat="streak">0</div><div class="label">Best streak</div></div>
+        </div>
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+            <a class="btn btn-ghost" th:href="@{/statistics}">Full scoreboard</a>
+            <a class="btn btn-ghost" th:href="@{/history}">Match history</a>
+        </div>
+    </section>
+
+    <!-- ======================= recent matches ======================= -->
+    <section class="card">
+        <div class="section-title">Recent matches</div>
+        <div id="recent-matches">
+            <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <div>No matches played yet — be the first.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================= settings ======================= -->
+    <section class="card" style="margin-top:24px;">
+        <div class="section-title">Settings</div>
+        <div class="switch-row">
+            <span class="label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                Sound effects
+            </span>
+            <button class="switch on" id="sound-toggle" role="switch" aria-checked="true" aria-label="Toggle sound"></button>
+        </div>
+        <div class="switch-row">
+            <span class="label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                Light theme
+            </span>
+            <button class="switch" id="theme-switch" role="switch" aria-checked="false" aria-label="Toggle theme"></button>
+        </div>
+        <div class="switch-row">
+            <span class="label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                Reset statistics
+            </span>
+            <button class="btn btn-danger" id="reset-stats-home" style="padding:8px 16px; font-size:13px;">Reset</button>
+        </div>
+    </section>
+
+    <footer class="footer">
+        TicTacToe Arena <span class="dots">·</span> Spring Boot 3 + Java 21
+        <span class="dots">·</span> Every move validated server-side
+    </footer>
+</div>
+
+<div class="toast-stack" id="toast-stack"></div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

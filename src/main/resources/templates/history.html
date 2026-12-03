@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TicTacToe Arena — History</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%238b5cf6'/><text x='50' y='72' font-size='60' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>XO</text></svg>">
+</head>
+<body>
+<div class="container">
+
+    <header class="topbar">
+        <a class="brand" th:href="@{/}">
+            <div class="brand-mark">XO</div>
+            <div class="brand-name">TicTacToe <span>Arena</span></div>
+        </a>
+        <nav class="nav">
+            <a th:href="@{/}">Play</a>
+            <a th:href="@{/history}" class="active">History</a>
+            <a th:href="@{/statistics}">Statistics</a>
+            <button class="icon-btn" id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </button>
+        </nav>
+    </header>
+
+    <section class="hero" style="padding-bottom: 24px;">
+        <div class="hero-badge">Persisted in H2</div>
+        <h1 style="font-size: clamp(30px, 5vw, 46px);">MATCH <span>HISTORY</span></h1>
+        <p>Every finished match is stored on the Java backend with its players,
+            winner, difficulty and timestamp.</p>
+    </section>
+
+    <section class="card">
+        <div class="section-title">
+            <span id="history-count">0</span>&nbsp;matches recorded
+        </div>
+
+        <div class="table-wrap">
+            <table class="data" id="history-table">
+                <thead>
+                <tr>
+                    <th>Match ID</th>
+                    <th>Mode</th>
+                    <th>Players</th>
+                    <th>Winner</th>
+                    <th>Difficulty</th>
+                    <th>Result</th>
+                    <th>Moves</th>
+                    <th>Played at</th>
+                </tr>
+                </thead>
+                <tbody id="history-body"></tbody>
+            </table>
+        </div>
+
+        <div class="empty-state" id="history-empty" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <div>No matches yet — play a game and it will appear here.</div>
+            <a class="btn btn-primary" th:href="@{/}" style="margin-top:14px;">Play now</a>
+        </div>
+
+        <div style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-danger" id="clear-history">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                Clear history
+            </button>
+            <a class="btn" th:href="@{/}">Back to menu</a>
+        </div>
+    </section>
+
+    <footer class="footer">
+        TicTacToe Arena <span class="dots">·</span> history stored in H2 (file database)
+    </footer>
+</div>
+
+<div class="toast-stack" id="toast-stack"></div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>
