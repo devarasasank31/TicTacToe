@@ -31,11 +31,14 @@ public class GameService {
     private final GameEngine engine;
     private final AiService aiService;
     private final HistoryService historyService;
+    private final StatisticsService statisticsService;
 
-    public GameService(GameEngine engine, AiService aiService, HistoryService historyService) {
+    public GameService(GameEngine engine, AiService aiService,
+                       HistoryService historyService, StatisticsService statisticsService) {
         this.engine = engine;
         this.aiService = aiService;
         this.historyService = historyService;
+        this.statisticsService = statisticsService;
     }
 
     /**
@@ -80,10 +83,11 @@ public class GameService {
         return GameResponse.from(game);
     }
 
-    /** Persists a finished match exactly once. */
+    /** Persists a finished match exactly once (history + statistics). */
     private void recordIfFinished(Game game) {
         if (game.getStatus().isTerminal() && !game.isRecorded()) {
             historyService.record(game);
+            statisticsService.record(game);
             game.setRecorded(true);
         }
     }
