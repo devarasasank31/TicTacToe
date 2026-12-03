@@ -25,9 +25,11 @@ public class GameService {
 
     private final Map<String, Game> sessions = new ConcurrentHashMap<>();
     private final GameEngine engine;
+    private final AiService aiService;
 
-    public GameService(GameEngine engine) {
+    public GameService(GameEngine engine, AiService aiService) {
         this.engine = engine;
+        this.aiService = aiService;
     }
 
     /**
@@ -67,7 +69,22 @@ public class GameService {
     public GameResponse move(String id, MoveRequest request) {
         Game game = getGame(id);
         engine.applyMove(game, request.getRow(), request.getColumn(), request.getPlayer());
+        answerComputerTurnIfNeeded(game);
         return GameResponse.from(game);
+    }
+
+    /**
+     * In player-versus-computer mode the Java AI plays {@code O} and replies
+     * immediately after the human's move while the match is still live.
+     */
+    private void answerComputerTurnIfNeeded(Game game) {
+        if (game.getMode() != GameMode.PLAYER_VS_COMPUTER
+                || game.getStatus().isTerminal()
+                || game.getCurrentPlayer() != Player.O) {
+            return;
+        }
+        int[] computerMove = aiService.chooseMove(game);
+        engine.applyMove(game, computerMove[0], computerMove[1], Player.O);
     }
 
     /**
