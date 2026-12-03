@@ -30,10 +30,12 @@ public class GameService {
     private final Map<String, Game> sessions = new ConcurrentHashMap<>();
     private final GameEngine engine;
     private final AiService aiService;
+    private final HistoryService historyService;
 
-    public GameService(GameEngine engine, AiService aiService) {
+    public GameService(GameEngine engine, AiService aiService, HistoryService historyService) {
         this.engine = engine;
         this.aiService = aiService;
+        this.historyService = historyService;
     }
 
     /**
@@ -74,7 +76,16 @@ public class GameService {
         Game game = getGame(id);
         engine.applyMove(game, request.getRow(), request.getColumn(), request.getPlayer());
         answerComputerTurnIfNeeded(game);
+        recordIfFinished(game);
         return GameResponse.from(game);
+    }
+
+    /** Persists a finished match exactly once. */
+    private void recordIfFinished(Game game) {
+        if (game.getStatus().isTerminal() && !game.isRecorded()) {
+            historyService.record(game);
+            game.setRecorded(true);
+        }
     }
 
     /**
