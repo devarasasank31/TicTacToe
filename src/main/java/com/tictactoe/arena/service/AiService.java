@@ -13,13 +13,20 @@ import java.util.concurrent.ThreadLocalRandom;
  *
  * <p>EASY picks a uniformly random free cell. MEDIUM takes any immediate
  * win, blocks any immediate loss, then falls back to centre &rarr; corner
- * &rarr; side heuristics. HARD is wired to Minimax in a follow-up commit.</p>
+ * &rarr; side heuristics. HARD delegates to {@link MinimaxService} and is
+ * theoretically unbeatable.</p>
  */
 @Service
 public class AiService {
 
     private static final int[][] CENTRE = {{1, 1}};
     private static final int[][] CORNERS = {{0, 0}, {0, 2}, {2, 0}, {2, 2}};
+
+    private final MinimaxService minimaxService;
+
+    public AiService(MinimaxService minimaxService) {
+        this.minimaxService = minimaxService;
+    }
 
     /**
      * Chooses the computer's next move for the side whose turn it is.
@@ -36,8 +43,7 @@ public class AiService {
         return switch (difficulty) {
             case EASY -> randomMove(game);
             case MEDIUM -> mediumMove(game, ai);
-            case HARD -> throw new IllegalStateException(
-                    "HARD difficulty is not wired up yet");
+            case HARD -> minimaxService.bestMove(game.getBoard(), ai);
         };
     }
 
