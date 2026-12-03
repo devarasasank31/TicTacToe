@@ -52,4 +52,19 @@ public class GameController {
     public GameResponse get(@PathVariable String id) {
         return gameService.snapshot(id);
     }
+
+    /**
+     * Undoes the previous move (the human's move plus the AI's reply in
+     * player-versus-computer mode). 409 when nothing can be undone.
+     */
+    @PostMapping("/{id}/undo")
+    public GameResponse undo(@PathVariable String id) {
+        return gameService.undo(id);
+    }
+
+    /** Clears the board for a rematch with the same players and difficulty. */
+    @PostMapping("/{id}/restart")
+    public GameResponse restart(@PathVariable String id) {
+        return gameService.restart(id);
+    }
 }

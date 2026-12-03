@@ -4,12 +4,16 @@ import com.tictactoe.arena.dto.GameResponse;
 import com.tictactoe.arena.dto.MoveRequest;
 import com.tictactoe.arena.dto.StartGameRequest;
 import com.tictactoe.arena.exception.GameNotFoundException;
+import com.tictactoe.arena.exception.GameStateException;
 import com.tictactoe.arena.model.Difficulty;
 import com.tictactoe.arena.model.Game;
 import com.tictactoe.arena.model.GameMode;
+import com.tictactoe.arena.model.GameStatus;
+import com.tictactoe.arena.model.Move;
 import com.tictactoe.arena.model.Player;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -85,6 +89,56 @@ public class GameService {
         }
         int[] computerMove = aiService.chooseMove(game);
         engine.applyMove(game, computerMove[0], computerMove[1], Player.O);
+    }
+
+    /**
+     * Undoes the previous move.
+     *
+     * <p>Local games revert one move. In player-versus-computer mode the
+     * human's move and the computer's reply are reverted together so the
+     * human is always back to their own decision point. Undoing after the
+     * match has finished is rejected — statistics for a finished match are
+     * already final.</p>
+     */
+    public GameResponse undo(String id) {
+        Game game = getGame(id);
+        if (game.getStatus().isTerminal()) {
+            throw new GameStateException(
+                    "Cannot undo after the game has finished - start a new match instead");
+        }
+        if (game.getMoveHistory().isEmpty()) {
+            throw new GameStateException("There are no moves to undo");
+        }
+
+        undoOneMove(game);
+
+        // PvC: also revert the computer's reply so the player replays their turn.
+        if (game.getMode() == GameMode.PLAYER_VS_COMPUTER
+                && !game.getMoveHistory().isEmpty()
+                && game.getCurrentPlayer() == Player.O) {
+            undoOneMove(game);
+        }
+        return GameResponse.from(game);
+    }
+
+    private void undoOneMove(Game game) {
+        Move removed = game.removeLastMove();
+        if (removed == null) {
+            throw new GameStateException("There are no moves to undo");
+        }
+        game.setCurrentPlayer(removed.getPlayer());
+        game.setStatus(GameStatus.IN_PROGRESS);
+        game.setWinningLine(new ArrayList<>());
+    }
+
+    /**
+     * Clears the board while keeping players, mode and difficulty.
+     * A finished match has already been recorded to history/statistics.
+     */
+    public GameResponse restart(String id) {
+        Game game = getGame(id);
+        game.reset();
+        return GameResponse.from(game);
     }
 
     /**
