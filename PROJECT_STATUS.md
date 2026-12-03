@@ -49,6 +49,7 @@ _(updated incrementally)_
 | # | Hash | Subject | Pushed |
 |---|------|---------|--------|
 | 0 | _(repository started empty — no prior history to preserve)_ | | |
+| 1 | `bac7ffc` | `chore: initialize Java Spring Boot project` | ✅ `git ls-remote` verified |
 
 ## Tests
 
