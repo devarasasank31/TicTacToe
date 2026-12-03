@@ -1,6 +1,7 @@
 package com.tictactoe.arena.service;
 
 import com.tictactoe.arena.dto.GameResponse;
+import com.tictactoe.arena.dto.MoveRequest;
 import com.tictactoe.arena.dto.StartGameRequest;
 import com.tictactoe.arena.exception.GameNotFoundException;
 import com.tictactoe.arena.model.Difficulty;
@@ -54,6 +55,18 @@ public class GameService {
         Game game = new Game(UUID.randomUUID().toString(), request.getMode(),
                 difficulty, xName, oName);
         sessions.put(game.getId(), game);
+        return GameResponse.from(game);
+    }
+
+    /**
+     * Applies a human move to a live match.
+     *
+     * <p>The engine validates bounds, occupancy, turn order and game state
+     * before anything is written. Returns the fresh authoritative snapshot.</p>
+     */
+    public GameResponse move(String id, MoveRequest request) {
+        Game game = getGame(id);
+        engine.applyMove(game, request.getRow(), request.getColumn(), request.getPlayer());
         return GameResponse.from(game);
     }
 

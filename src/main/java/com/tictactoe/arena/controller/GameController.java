@@ -1,6 +1,7 @@
 package com.tictactoe.arena.controller;
 
 import com.tictactoe.arena.dto.GameResponse;
+import com.tictactoe.arena.dto.MoveRequest;
 import com.tictactoe.arena.dto.StartGameRequest;
 import com.tictactoe.arena.service.GameService;
 import jakarta.validation.Valid;
@@ -34,6 +35,16 @@ public class GameController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .header("Location", "/api/game/" + response.getId())
                 .body(response);
+    }
+
+    /**
+     * Submits a player's move. The server re-validates everything —
+     * occupancy, bounds, turn order and whether the match is still live.
+     */
+    @PostMapping("/{id}/move")
+    public GameResponse move(@PathVariable String id,
+                             @Valid @RequestBody MoveRequest request) {
+        return gameService.move(id, request);
     }
 
     /** Fetches the authoritative state of a match. */
